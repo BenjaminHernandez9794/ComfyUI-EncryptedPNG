@@ -6,10 +6,10 @@
 
 | 节点 | 说明 |
 |---|---|
-| **Save Encrypted Image (AES-GCM)** | 输入 `IMAGE`，`format` 选 png / jpeg / webp，`quality` 控制 JPEG/WebP 质量（WebP 设 100 为无损），加密后写入 `output/<filename_prefix>_00001_.<ext>.enc`。可选把 prompt/workflow 元数据一起嵌入（PNG 用文本块，JPEG/WebP 用 EXIF，都在密文里）。可选在节点上显示预览（明文预览只写到 ComfyUI 的 `temp/`，重启即清空）。 |
+| **Save Encrypted Image (AES-GCM)** | 输入 `IMAGE`，`format` 选 png / jpeg / webp，`quality` 控制 JPEG/WebP 质量（WebP 设 100 为无损），加密后写入 `output/<filename_prefix>_00001.<ext>.enc`。可选把 prompt/workflow 元数据一起嵌入（PNG 用文本块，JPEG/WebP 用 EXIF，都在密文里）。可选在节点上显示预览（明文预览只写到 ComfyUI 的 `temp/`，重启即清空）。 |
 | **Load Encrypted Image (AES-GCM)** | 下拉列出 `output/` 和 `input/` 下所有加密图片（新的在前），解密后按文件头自动识别真实格式。切换文件或点 **👁 preview** 即在节点内解密预览；**🔄 refresh file list** 无需重启刷新列表。输出 `image` / `mask` / `metadata`（嵌入元数据的 JSON）。 |
 
-| **Save Encrypted Video (AES-GCM)** | 接 `VIDEO`，或接 `images`（+ 可选 `audio`）配合 `fps`。`format` 选 auto / mp4 / mkv / webm / mov，`codec` 选 auto / h264 / av1 / prores，加密后写入 `output/encrypted/video/ComfyUI_00001_.mp4.enc`。可嵌入工作流元数据，可选节点内预览。输出原样的 `VIDEO` 方便继续串联。 |
+| **Save Encrypted Video (AES-GCM)** | 接 `VIDEO`，或接 `images`（+ 可选 `audio`）配合 `fps`。`format` 选 auto / mp4 / mkv / webm / mov，`codec` 选 auto / h264 / av1 / prores，加密后写入 `output/encrypted/video/ComfyUI_00001.mp4.enc`。可嵌入工作流元数据，可选节点内预览。输出原样的 `VIDEO` 方便继续串联。 |
 | **Load Encrypted Video (AES-GCM)** | 下拉列出所有 `*.mp4.enc / *.webm.enc / *.mkv.enc / *.mov.enc`。切换文件或点 **👁 preview** 在节点内播放解密后的视频；**🔄** 刷新列表。输出 `video`（VIDEO）、`fps`、`frame_count`。要拿到帧和音频，接 ComfyUI 自带的 **Get Video Components** 节点。 |
 
 分类：`image/encryption`、`video/encryption`

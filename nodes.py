@@ -189,12 +189,12 @@ class EncryptedPNGSave:
             img_bytes = buf.getvalue()
 
             name = filename.replace("%batch_num%", str(batch_number))
-            file = f"{name}_{counter:05}_{enc_ext}"
+            file = f"{name}_{counter:05}{enc_ext}"
             with open(os.path.join(full_output_folder, file), "wb") as f:
                 f.write(encrypt_bytes(img_bytes, pw, DEFAULT_ITERATIONS))
 
             if show_preview:
-                pfile = f"encpng_preview_{name.replace('/', '_')}_{counter:05}_{plain_ext}"
+                pfile = f"encpng_preview_{name.replace('/', '_')}_{counter:05}{plain_ext}"
                 with open(os.path.join(self.temp_dir, pfile), "wb") as f:
                     f.write(img_bytes)
                 previews.append({"filename": pfile, "subfolder": "", "type": "temp"})

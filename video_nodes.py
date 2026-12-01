@@ -108,7 +108,7 @@ class EncryptedVideoSave:
         try:
             with open(plain_path, "rb") as f:
                 data = f.read()
-            out_file = f"{filename}_{counter:05}_{enc_ext}"
+            out_file = f"{filename}_{counter:05}{enc_ext}"
             with open(os.path.join(full_output_folder, out_file), "wb") as f:
                 f.write(encrypt_bytes(data, pw, DEFAULT_ITERATIONS))
         finally:
