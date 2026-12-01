@@ -32,22 +32,23 @@ except Exception:  # pragma: no cover
 # helpers
 # ----------------------------------------------------------------------------
 
-def _scan(root, tag):
+def _scan(root, tag, kind="image"):
     out = []
     if not root or not os.path.isdir(root):
         return out
     for dirpath, _dirs, files in os.walk(root, followlinks=True):
         for fn in files:
-            if is_enc_name(fn):
+            if is_enc_name(fn, kind):
                 rel = os.path.relpath(os.path.join(dirpath, fn), root).replace("\\", "/")
                 out.append(f"{rel} [{tag}]")
     return out
 
 
-def list_encrypted_files():
-    """All encrypted image files (*.png.enc / *.jpg.enc / *.webp.enc) under ComfyUI's output/ and input/ dirs, newest first."""
-    items = _scan(folder_paths.get_output_directory(), "output") + _scan(
-        folder_paths.get_input_directory(), "input"
+def list_encrypted_files(kind="image"):
+    """Encrypted files under ComfyUI's output/ and input/ dirs, newest first.
+    kind="image": *.png.enc / *.jpg.enc / *.webp.enc;  kind="video": *.mp4.enc / *.webm.enc / *.mkv.enc / *.mov.enc"""
+    items = _scan(folder_paths.get_output_directory(), "output", kind) + _scan(
+        folder_paths.get_input_directory(), "input", kind
     )
 
     def mtime(name):

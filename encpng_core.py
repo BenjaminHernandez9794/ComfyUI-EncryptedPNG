@@ -38,6 +38,14 @@ FORMATS = {  # name -> (encrypted extension, plain extension, mime)
     "jpeg": (".jpg.enc", ".jpg", "image/jpeg"),
     "webp": (".webp.enc", ".webp", "image/webp"),
 }
+VIDEO_FORMATS = {  # container -> (encrypted extension, plain extension, mime)
+    "mp4": (".mp4.enc", ".mp4", "video/mp4"),
+    "webm": (".webm.enc", ".webm", "video/webm"),
+    "mkv": (".mkv.enc", ".mkv", "video/x-matroska"),
+    "mov": (".mov.enc", ".mov", "video/quicktime"),
+}
+VIDEO_ENC_EXTS = tuple(v[0] for v in VIDEO_FORMATS.values())
+ALL_FORMATS = {**FORMATS, **VIDEO_FORMATS}
 ENV_PASSWORD = "ENCPNG_PASSWORD"
 DEFAULT_PASSWORD = "147258"  # default value of the node password widget
 
@@ -88,18 +96,24 @@ def decrypt_bytes(blob, password):
 
 
 def detect_format(data):
-    """Detect the real image format of decrypted bytes: 'png', 'jpeg', 'webp' or None."""
+    """Detect the real format of decrypted bytes:
+    'png' / 'jpeg' / 'webp' / 'mp4' / 'mov' / 'webm' / 'mkv', or None."""
     if data[:8] == b"\x89PNG\r\n\x1a\n":
         return "png"
     if data[:3] == b"\xff\xd8\xff":
         return "jpeg"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return "webp"
+    if data[4:8] == b"ftyp":
+        return "mov" if data[8:12] == b"qt  " else "mp4"
+    if data[:4] == b"\x1a\x45\xdf\xa3":
+        return "webm" if b"webm" in data[:64] else "mkv"
     return None
 
 
-def is_enc_name(name):
-    return name.lower().endswith(ENC_EXTS)
+def is_enc_name(name, kind="image"):
+    exts = VIDEO_ENC_EXTS if kind == "video" else ENC_EXTS
+    return name.lower().endswith(exts)
 
 
 def encrypt_file(src, dst, password, iterations=DEFAULT_ITERATIONS):

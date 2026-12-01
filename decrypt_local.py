@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone local decryptor for ComfyUI-EncryptedPNG files (*.png.enc / *.jpg.enc / *.webp.enc).
+Standalone local decryptor for ComfyUI-EncryptedPNG files (*.png.enc / *.jpg.enc / *.webp.enc / *.mp4.enc / *.webm.enc / *.mkv.enc / *.mov.enc).
 The real image format is detected from the decrypted bytes.
 
 Only needs:  pip install cryptography
@@ -32,7 +32,8 @@ MAGIC = b"ENCPNG"
 HEADER_FMT = ">6sBBI16s12s"
 HEADER_LEN = struct.calcsize(HEADER_FMT)  # 40
 DEFAULT_PASSWORD = "147258"  # same default as the ComfyUI nodes
-ENC_EXTS = (".png.enc", ".jpg.enc", ".jpeg.enc", ".webp.enc")
+ENC_EXTS = (".png.enc", ".jpg.enc", ".jpeg.enc", ".webp.enc",
+            ".mp4.enc", ".webm.enc", ".mkv.enc", ".mov.enc")
 
 
 def detect_ext(data):
@@ -42,6 +43,10 @@ def detect_ext(data):
         return ".jpg"
     if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
         return ".webp"
+    if data[4:8] == b"ftyp":
+        return ".mov" if data[8:12] == b"qt  " else ".mp4"
+    if data[:4] == b"\x1a\x45\xdf\xa3":
+        return ".webm" if b"webm" in data[:64] else ".mkv"
     return ".bin"
 
 
@@ -74,7 +79,7 @@ def out_path(src, base, out_dir, ext):
     if name.lower().endswith(".enc"):
         name = name[:-4]
     stem, old = os.path.splitext(name)
-    if old.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+    if old.lower() in (".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm", ".mkv", ".mov"):
         name = stem
     name += ext
     if not out_dir:
@@ -84,7 +89,7 @@ def out_path(src, base, out_dir, ext):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Decrypt ComfyUI-EncryptedPNG *.png.enc / *.jpg.enc / *.webp.enc files.")
+    ap = argparse.ArgumentParser(description="Decrypt ComfyUI-EncryptedPNG encrypted images and videos (*.enc).")
     ap.add_argument("inputs", nargs="+", help="files or folders")
     ap.add_argument("-p", "--password", help="password (default: $ENCPNG_PASSWORD or prompt)")
     ap.add_argument("-o", "--out", help="output folder (default: next to each input)")
